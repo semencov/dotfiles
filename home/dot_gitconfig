@@ -155,3 +155,4 @@
 
 [safe]
 	directory = *
+	directory = /app
