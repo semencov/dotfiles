@@ -164,7 +164,7 @@ process.exit(result.exitCode);
   await symlink(join(repoRoot, "node_modules"), join(checkout, "node_modules"));
   await writeFile(integrationLog, "");
 
-  const path = [fakeBin, dirname(actualGit), "/usr/bin", "/bin"].join(":");
+  const path = [fakeBin, "/usr/bin", "/bin"].join(":");
   const environment = {
     ...process.env,
     HOME: home,
@@ -184,6 +184,9 @@ process.exit(result.exitCode);
   ];
   const first = await run("/bin/bash", installArgs, { env: environment });
   expect(first.exitCode, await commandFailureDetail(first, home)).toBe(0);
+  const published = await run(actualGit, ["--git-dir", pushRemote, "rev-parse", "refs/heads/master"]);
+  expect(published.exitCode, published.stderr).toBe(0);
+  expect(published.stdout).toBe((await run(actualGit, ["-C", checkout, "rev-parse", "HEAD"])).stdout);
 
   for (const { target } of targets) {
     const metadata = await lstat(join(home, target));

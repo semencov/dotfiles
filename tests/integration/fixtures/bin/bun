@@ -7,6 +7,7 @@ if [ "${1-}" = install ]; then
 fi
 
 if [ "${1-}" = pm ] && [ "${2-}" = ls ] && [ "${3-}" = -g ]; then
+  printf '%s\n' '└── fixture-public-tool@1.0.0'
   exit 0
 fi
 
