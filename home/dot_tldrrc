@@ -1,12 +1,12 @@
 {
-  "theme": "theme",
   "themes": {
     "theme": {
       "commandName": "bold, underline, cyan",
-      "exampleCode": "bold,cyan",
+      "mainDescription": "",
       "exampleDescription": "white",
-      "exampleToken": "dim",
-      "mainDescription": ""
+      "exampleCode": "bold,cyan",
+      "exampleToken": "dim"
     }
-  }
+  },
+  "theme": "theme"
 }
