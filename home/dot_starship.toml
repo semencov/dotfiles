@@ -1,13 +1,21 @@
 command_timeout = 2000
-format = "$os$username$hostname$directory$custom$git_simple$nodejs$line_break$character"
-
-[custom.git_simple]
-command = "starship-git-simple"
-style = ""
-when = "true"
+format = "$os$username$hostname$directory$git_branch$git_commit$git_state$git_metrics$git_status$nodejs$line_break$character"
 
 [directory]
 style = "cyan"
+
+[git_branch]
+symbol = " "
+
+[git_metrics]
+disabled = false
+
+[git_status]
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕ ⇡${ahead_count}⇣${behind_count}"
+format = "([\\[$all_status$ahead_behind\\]]($style) )"
+style = "red"
 
 [hostname]
 format = "[$ssh_symbol$hostname]($style) in "
