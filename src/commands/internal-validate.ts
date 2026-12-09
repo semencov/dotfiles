@@ -22,6 +22,7 @@ export async function runInternalValidate(
     : { kind: "tree", ref: options.tree! };
   const repository = resolve(import.meta.dir, "../..");
   const policy = await PolicyRegistry.load(join(repository, "config", "sync-policy.json"));
+  dependencies.logger.info(options.staged ? "Validating staged files" : `Validating Git tree ${options.tree}`);
   const findings = await validateRepository({
     repository,
     policy,

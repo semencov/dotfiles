@@ -64,6 +64,8 @@ Selections persist per machine. `--no-push` keeps a validated commit local. Syst
 
 ## Lifecycle commands
 
+Add `-v` or `--verbose` to any dotfiles command to show individual subprocess commands alongside progress.
+
 - `dotfiles setup` — install/reconfigure selected machine subsystems.
 - `dotfiles apply [--dry-run]` — converge managed HOME state.
 - `dotfiles sync [--dry-run] [--no-push]` — capture, merge, validate and publish managed state.

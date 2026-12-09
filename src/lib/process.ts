@@ -55,7 +55,11 @@ export class BunProcessRunner implements ProcessRunner {
   public constructor(private readonly logger: Logger) {}
 
   public async run(spec: CommandSpec): Promise<CommandResult> {
-    this.logger.debug("Running command", { command: sanitizeCommandSpec(spec) });
+    const command = sanitizeCommandSpec(spec);
+    const display = [command.executable, ...command.args].map((arg) =>
+      /^[a-zA-Z0-9_./:=@+-]+$/.test(arg) ? arg : JSON.stringify(arg)
+    ).join(" ");
+    this.logger.debug(`$ ${display}`, { command });
 
     const child = Bun.spawn([spec.executable, ...spec.args], {
       ...(spec.cwd === undefined ? {} : { cwd: spec.cwd }),

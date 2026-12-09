@@ -45,5 +45,6 @@ export interface CliDependencies {
   readonly logger: Logger;
   readonly platform: SupportedPlatform;
   readonly paths: DotfilesPaths;
+  readonly setVerbose?: (enabled: boolean) => void;
   readonly commands: FoundationCommandHandlers;
 }

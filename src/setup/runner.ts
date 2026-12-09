@@ -41,6 +41,7 @@ export class SetupRunner {
     if (options.beforeApply !== undefined) await options.beforeApply();
 
     for (const task of tasks) {
+      context.logger.info(`Applying setup task: ${task.id}`);
       const applyStarted = this.now();
       try {
         await task.apply(context);
@@ -69,6 +70,7 @@ export class SetupRunner {
     context: TaskContext,
     operation: () => Promise<CheckResult>,
   ): Promise<CheckResult> {
+    context.logger.info(`${phase === "preflight" ? "Checking" : "Verifying"} setup task: ${task.id}`);
     const started = this.now();
     try {
       return await operation();

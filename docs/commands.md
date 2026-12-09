@@ -92,6 +92,7 @@ Platforms: macos, ubuntu, debian. External tools: `chezmoi`, `git`.
 Usage: dotfiles [options] [command]
 
 Options:
+  -v, --verbose     Show subprocess commands and debug messages
   -h, --help        display help for command
 
 Commands:

@@ -56,7 +56,7 @@ async function git(args: readonly string[]): Promise<CommandResult> {
   return { exitCode, stdout, stderr };
 }
 
-async function fixtureDependencies(): Promise<CliDependencies> {
+async function fixtureDependencies(writeConsole: (line: string) => void = () => undefined): Promise<CliDependencies> {
   const root = await mkdtemp(join(tmpdir(), "dotfiles-publication-security-"));
   temporaryDirectories.push(root);
   const home = join(root, "home");
@@ -75,7 +75,7 @@ async function fixtureDependencies(): Promise<CliDependencies> {
     [],
   )), { mode: 0o600 });
 
-  const logger = DurableLogger.create({ logsDirectory: paths.logs, writeConsole: () => undefined });
+  const logger = DurableLogger.create({ logsDirectory: paths.logs, writeConsole });
   const process = new IsolatedProcessRunner(home, logger);
   let dependencies: CliDependencies;
   dependencies = {
@@ -83,6 +83,7 @@ async function fixtureDependencies(): Promise<CliDependencies> {
     fs: new NodeFileSystem(),
     prompts: new FakePromptAdapter(),
     logger,
+    setVerbose: (enabled) => logger.setVerbose(enabled),
     platform: { os: "macos", arch: "arm64", homeDir: home },
     paths,
     commands: {
@@ -111,6 +112,22 @@ async function durableLogs(dependencies: CliDependencies): Promise<string> {
   const files = await readdir(dependencies.paths.logs);
   return (await Promise.all(files.map((file) => readFile(join(dependencies.paths.logs, file), "utf8")))).join("\n");
 }
+
+test("sync preview reports phases and only traces commands in verbose mode", async () => {
+  const lines: string[] = [];
+  const dependencies = await fixtureDependencies((line) => lines.push(line));
+  for (const verbose of [false, true]) {
+    lines.length = 0;
+    const args = ["bun", "dotfiles", "sync", "--dry-run"];
+    if (verbose) args.push("--verbose");
+    expect(await runCli(args, dependencies)).toBe(0);
+    expect(lines).toContain("Capturing managed home files");
+    expect(lines).toContain("Comparing snapshot with repository files");
+    expect(lines.some((line) => line.startsWith("Sync preview complete."))).toBe(true);
+    expect(lines.some((line) => line.startsWith("$ git "))).toBe(verbose);
+    expect(lines).not.toContain("Creating sync commit");
+  }
+});
 
 test("legacy updater entry points are removed", async () => {
   await expect(access(join(repository, "bin", "update"))).rejects.toThrow();

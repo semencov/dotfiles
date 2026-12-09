@@ -7,6 +7,7 @@ export async function snapshotInventories(providers: readonly InventoryProvider[
   const written: string[] = [];
   for (const provider of providers) {
     if (!provider.supported(context.platform)) continue;
+    context.logger.info(`Capturing ${provider.id} inventory`);
     const items = canonicalInventory(await provider.snapshot(context));
     assertPublicInventory(items);
     const document: InventoryDocument = { version: 1, provider: provider.id, items };

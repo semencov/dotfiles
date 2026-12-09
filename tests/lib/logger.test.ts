@@ -37,6 +37,9 @@ describe("DurableLogger", () => {
       writeConsole: (line) => consoleLines.push(line),
     });
 
+    logger.debug("Hidden by default");
+    logger.setVerbose(true);
+    logger.debug("Verbose command");
     logger.info("Updating", { npmToken: "synthetic-token", target: "bun" });
     logger.close();
 
@@ -48,6 +51,7 @@ describe("DurableLogger", () => {
     expect(directoryMode).toBe(0o700);
     expect(fileMode).toBe(0o600);
     expect(`${persisted}\n${consoleLines.join("\n")}`).not.toContain("synthetic-token");
-    expect(persisted).toContain("[REDACTED]");
+    expect(persisted).toContain("Hidden by default");
+    expect(consoleLines).toEqual(["Verbose command", 'Updating  npmToken="[REDACTED]"  target="bun"']);
   });
 });

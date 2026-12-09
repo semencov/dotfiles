@@ -105,11 +105,7 @@ export async function runUpdateCommand(
     });
     dependencies.logger.info("Update plan", {
       dryRun: options.dryRun,
-      targets: targets.map(({ id, group, dependencies: targetDependencies }) => ({
-        id,
-        group,
-        dependencies: targetDependencies,
-      })),
+      targets: targets.map(({ id }) => id),
     });
 
     const context: TaskContext = {

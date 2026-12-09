@@ -25,6 +25,7 @@ export class UpdateRunner {
         continue;
       }
       try {
+        context.logger.info(`Checking update target: ${target.id}`);
         const preflight = await target.preflight(context);
         if (!preflight.ok) {
           const entry = { id: target.id, status: "unavailable" as const, detail: preflight.detail };
@@ -38,6 +39,7 @@ export class UpdateRunner {
           statuses.set(target.id, entry.status);
           continue;
         }
+        context.logger.info(`Updating ${target.id}`);
         await target.update(context);
         const verification = await target.verify(context);
         if (!verification.ok) throw new Error(verification.detail);

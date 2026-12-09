@@ -42,6 +42,7 @@ export async function runEditCommand(
   const command = environment.GUI_EDITOR ?? environment.VISUAL ?? environment.EDITOR ?? "code";
   const [executable, ...args] = parseCommand(command);
   if (executable === undefined) throw new Error("Editor command is empty");
+  dependencies.logger.info("Opening dotfiles repository", { editor: executable, path: dependencies.paths.repo });
   const result = await dependencies.process.run({
     executable,
     args: [...args, dependencies.paths.repo],

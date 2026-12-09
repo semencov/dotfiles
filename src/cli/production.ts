@@ -22,6 +22,7 @@ export async function createProductionDependencies(): Promise<CliDependencies> {
     fs: new NodeFileSystem(),
     prompts: new ClackPromptAdapter(),
     logger,
+    setVerbose: (enabled) => logger.setVerbose(enabled),
     platform,
     paths,
     commands: {

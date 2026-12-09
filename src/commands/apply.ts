@@ -62,12 +62,14 @@ export async function runApplyCommand(
     return error.exitCode;
   }
 
+  dependencies.logger.info("Validating chezmoi templates");
   const templates = await services.verifyTemplates();
   if (templates.exitCode !== 0) {
     dependencies.logger.error("Chezmoi template validation failed", { exitCode: templates.exitCode });
     return templates.exitCode || 1;
   }
 
+  dependencies.logger.info("Checking for pending home changes");
   const pending = await services.diff();
   if (pending.length === 0) {
     dependencies.logger.info("Managed home state is already converged");
@@ -76,13 +78,16 @@ export async function runApplyCommand(
   dependencies.logger.info(pending.trimEnd());
   if (options.dryRun) return 0;
 
+  dependencies.logger.info("Backing up conflicting files");
   await services.backupConflicts();
+  dependencies.logger.info("Applying managed home files");
   const applied = await services.apply();
   if (applied.exitCode !== 0) {
     dependencies.logger.error("Chezmoi apply failed", { exitCode: applied.exitCode });
     return applied.exitCode || 1;
   }
 
+  dependencies.logger.info("Verifying applied home files");
   const remaining = await services.diff();
   if (remaining.length !== 0) {
     dependencies.logger.error("Managed home state did not converge after apply");

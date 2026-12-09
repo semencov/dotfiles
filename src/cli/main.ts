@@ -27,6 +27,8 @@ function setupTaskIds(values: readonly string[] | undefined): readonly string[] 
 export function createProgram(dependencies: CliDependencies): Command {
   const program = new Command("dotfiles");
 
+  program.option("-v, --verbose", "Show subprocess commands and debug messages")
+    .hook("preAction", () => { dependencies.setVerbose?.(program.opts().verbose === true); });
   program.exitOverride();
   program.configureOutput({
     writeOut: (output) => dependencies.logger.info(output.trimEnd()),

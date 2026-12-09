@@ -40,6 +40,9 @@ export class DurableLogger implements Logger {
   readonly #descriptor: number;
   readonly #writeConsole: (line: string, level: LogLevel) => void;
   #closed = false;
+  #verbose = false;
+
+  public setVerbose(enabled: boolean): void { this.#verbose = enabled; }
 
   private constructor(path: string, descriptor: number, writeConsole: (line: string, level: LogLevel) => void) {
     this.path = path;
@@ -82,6 +85,9 @@ export class DurableLogger implements Logger {
     };
     const line = JSON.stringify(entry);
     writeSync(this.#descriptor, `${line}\n`);
-    this.#writeConsole(message, level);
+    if (level === "debug" && !this.#verbose) return;
+    const details = level === "debug" || entry.fields === undefined ? "" : Object.entries(entry.fields as LogFields)
+      .map(([key, value]) => `  ${key}=${JSON.stringify(value)}`).join("");
+    this.#writeConsole(message + details, level);
   }
 }

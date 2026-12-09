@@ -44,6 +44,7 @@ export async function createSyncServices(dependencies: CliDependencies): Promise
 
   return {
     assertPreconditions: async () => {
+      dependencies.logger.info("Checking chezmoi configuration and Git repository");
       await assertChezmoiReady({
         configPath: dependencies.paths.chezmoiConfig,
         expectedRepo: dependencies.paths.repo,
@@ -56,9 +57,18 @@ export async function createSyncServices(dependencies: CliDependencies): Promise
       }
       if (await git.hooksPath() !== ".githooks") throw new Error("Repository hooks are not configured; run `dotfiles setup`");
     },
-    capture: () => snapshotService.capture(policy.entries),
-    fetch: () => git.fetch(),
-    merge: () => git.beginMergeWithoutCommit(),
+    capture: () => {
+      dependencies.logger.info("Capturing managed home files");
+      return snapshotService.capture(policy.entries);
+    },
+    fetch: () => {
+      dependencies.logger.info("Fetching origin/master");
+      return git.fetch();
+    },
+    merge: () => {
+      dependencies.logger.info("Merging origin/master");
+      return git.beginMergeWithoutCommit();
+    },
     resolveRegisteredConflicts: async () => {
       const conflicts = await git.conflicts();
       const allowed = new Set(policy.entries.filter(({ classification }) => classification === "managed").map(({ source }) => source));
@@ -68,6 +78,7 @@ export async function createSyncServices(dependencies: CliDependencies): Promise
       await git.stage(conflicts);
     },
     applySnapshot: async (snapshot: LiveSnapshot, dryRun: boolean) => {
+      dependencies.logger.info(dryRun ? "Comparing snapshot with repository files" : "Applying snapshot to repository files");
       const changed: string[] = [];
       for (const entry of snapshot.entries) {
         const source = join(dependencies.paths.repo, entry.policy.source);
@@ -82,6 +93,7 @@ export async function createSyncServices(dependencies: CliDependencies): Promise
     },
     stageChanges: (sources: readonly string[]) => git.stage(sources),
     validate: async () => {
+      dependencies.logger.info("Validating staged files and chezmoi templates");
       const findings = await validateRepository({
         repository: dependencies.paths.repo,
         policy,
@@ -94,11 +106,18 @@ export async function createSyncServices(dependencies: CliDependencies): Promise
     },
     commit: async (message: string, sources: readonly string[]) => {
       await git.stage([...new Set([...changedSources, ...sources])]);
+      dependencies.logger.info("Creating sync commit");
       await git.commit(message);
       return git.head();
     },
-    push: () => git.push(),
-    abortMerge: () => git.abortMerge(),
+    push: () => {
+      dependencies.logger.info("Pushing commit to origin/master");
+      return git.push();
+    },
+    abortMerge: () => {
+      dependencies.logger.info("Aborting merge");
+      return git.abortMerge();
+    },
   };
 }
 
@@ -109,11 +128,13 @@ export async function runSyncCommand(
 ): Promise<number> {
   try {
     const result = await runSyncTransaction(options, services ?? await createSyncServices(dependencies));
-    dependencies.logger.info(options.dryRun ? "Sync preview complete" : "Sync complete", {
-      changedSources: result.changedSources,
-      commit: result.commit,
-      pushed: result.pushed,
-    });
+    const count = result.changedSources.length;
+    const label = options.dryRun ? "Sync preview" : "Sync";
+    dependencies.logger.info(`${label} complete. ${count} changed source ${count === 1 ? "file" : "files"}.`);
+    for (const source of result.changedSources) dependencies.logger.info(`  ${source}`);
+    if (result.commit !== null) {
+      dependencies.logger.info(`${result.pushed ? "Pushed" : "Created local commit"} ${result.commit}`);
+    }
     for (const warning of result.warnings) dependencies.logger.warn(warning);
     return result.warnings.length === 0 ? 0 : 1;
   } catch (error) {
