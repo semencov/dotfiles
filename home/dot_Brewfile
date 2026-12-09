@@ -1,5 +1,4 @@
 tap "github/gh"
-tap "git-friendly/git-friendly"
 tap "oven-sh/bun"
 
 if OS.mac?
@@ -61,7 +60,6 @@ brew "git-flow"
 brew "git-fresh"
 brew "git-recent"
 brew "git-when-merged"
-brew "git-friendly/git-friendly/git-friendly"
 
 # Node.js
 brew "fnm"

@@ -304,6 +304,16 @@ Platforms: macos, ubuntu, debian. External tools: None.
 Usage: lso [path ...]
 ```
 
+## np
+
+Run the project package manager
+
+Platforms: macos, ubuntu, debian. External tools: `bun`, `npm`, `pnpm`, `yarn`.
+
+```text
+Usage: np [package-manager arguments...]
+```
+
 ## passphrase
 
 Generate a random word passphrase

@@ -114,19 +114,6 @@ gr() {
   cd "./$(git rev-parse --show-cdup 2>/dev/null)" 2>/dev/null
 }
 
-# shortcut to the project's package manager
-np() {
-  if [[ -r "./bun.lock" ]]; then
-    bun $@
-  elif [[ -r "./yarn.lock" ]]; then
-    yarn $@
-  elif [[ -r "./pnpm-lock.yaml" ]]; then
-    pnpm $@
-  else
-    npm $@
-  fi
-}
-
 # Run npm script without annoying noise
 nr() {
   if [[ -r "./bun.lock" ]]; then

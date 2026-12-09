@@ -30,6 +30,7 @@
     { "name": "ip-query", "summary": "Query public information for an IP address", "platforms": ["macos", "ubuntu", "debian"], "externalTools": [] },
     { "name": "ip-wan", "summary": "Print the public IP address", "platforms": ["macos", "ubuntu", "debian"], "externalTools": [] },
     { "name": "lso", "summary": "List files with octal permissions", "platforms": ["macos", "ubuntu", "debian"], "externalTools": [] },
+    { "name": "np", "summary": "Run the project package manager", "platforms": ["macos", "ubuntu", "debian"], "externalTools": ["bun", "npm", "pnpm", "yarn"] },
     { "name": "passphrase", "summary": "Generate a random word passphrase", "platforms": ["macos", "ubuntu", "debian"], "externalTools": [] },
     { "name": "pem", "summary": "Generate a self-signed PEM certificate", "platforms": ["macos", "ubuntu", "debian"], "externalTools": ["openssl"] },
     { "name": "phpserver", "summary": "Start a PHP development server", "platforms": ["macos", "ubuntu", "debian"], "externalTools": ["php"] },

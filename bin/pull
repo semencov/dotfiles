@@ -1,0 +1,142 @@
+#!/bin/bash
+#
+# Usage: pull
+#
+# Pulls remote changes using rebase & tries to rebundle,
+# safely stashing and re-applying your local changes, if any
+#
+
+# Abort if this isn't a git repository
+git rev-parse --is-inside-work-tree >/dev/null || exit $?
+
+# Colors
+color_error="$(tput sgr 0 1)$(tput setaf 1)"
+color_reset="$(tput sgr0)"
+
+# Current working dir and repo base dir
+current_dir="$(pwd)"
+base_dir=$(git rev-parse --show-cdup)
+
+# Test whether a command exists
+# $1 - cmd to test
+cmd_exists() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+# Test whether a config variable is switched on
+# $1 - value; empty, 0 and false all count as off
+is_enabled() {
+  case "$1" in
+    '' | 0 | false) return 1 ;;
+  esac
+}
+
+# Test whether a file exists
+# $1 - file to test
+file_exists() {
+  if [[ -r "./$base_dir$1" ]]; then
+    return 0
+  fi
+  return 1
+}
+
+# Go to directory of changed file
+# $1 - filename
+change_dir() {
+  file=$(git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD | grep "$1")
+  if [[ -e "./$base_dir$file" ]]; then
+    cd "$(dirname "./$base_dir$file")" || return 1
+    return 0
+  fi
+  return 1
+}
+
+# Go back to
+reset_dir() {
+  cd "$current_dir" || return 1
+}
+
+# Test whether a file has changed since the pre-pull HEAD.
+# $1 - filename
+has_changed() {
+  # ORIG_HEAD is the value of HEAD before the pull.
+  changed_files="$(git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null)"
+  echo "$changed_files" | grep --quiet "$1"
+}
+
+branch=$(git branch --show-current) || exit $?
+if [ -z "$branch" ]; then
+  echo "${color_error}❌  You're not on a branch (detached HEAD). Check out a branch first.${color_reset}" >&2
+  exit 1
+fi
+default_remote="origin"
+remote=$(git config "branch.${branch}.remote" || echo "$default_remote")
+remote_branch=$( (git config "branch.${branch}.merge" || echo "refs/heads/$branch") | cut -d/ -f3-)
+
+# Fetch all branches (and prune stale ones) so remote-tracking refs
+# stay complete — `git pull <remote> <branch>` alone only updates the
+# one ref you name. Leave submodule updates to the configured pull behavior.
+echo "🚀  Fetching from $remote..."
+git fetch --prune --no-recurse-submodules --jobs=10 "$remote" || exit $?
+
+# Pull, using rebase if configured
+if ! is_enabled "$GIT_FRIENDLY_NO_REBASE_ON_PULL"; then
+  rebase="--rebase"
+else
+  rebase="--no-rebase"
+fi
+
+# --autostash lets git shelve and restore local changes itself. It beats a
+# manual stash/pop around the pull: when a rebase stops on a conflict git
+# holds the changes back until `git rebase --continue`, instead of popping
+# them into a half-rebased tree. Note it does not stash untracked files.
+before_pull=$(git rev-parse HEAD) || exit $?
+git pull "$rebase" --autostash --jobs=10 "$remote" "$remote_branch" || exit $?
+
+# Bundle em if you got em!
+if ! is_enabled "$GIT_FRIENDLY_NO_BUNDLE"; then
+  if cmd_exists 'bundle' && (has_changed 'Gemfile' || has_changed 'gems.rb'); then
+    echo
+    echo '⚔  Bundling gems...'
+    change_dir 'Gemfile' || change_dir 'gems.rb'
+    bundle check >/dev/null 2>&1 || bundle install
+    reset_dir
+  fi
+fi
+
+# Install once per affected JS project.
+(
+  set -o pipefail
+  cd "./$base_dir" || exit 1
+  git diff --name-only -z "$before_pull" HEAD -- \
+    ':(glob)**/package.json' ':(glob)**/package-lock.json' ':(glob)**/npm-shrinkwrap.json' \
+    ':(glob)**/pnpm-workspace.yml' ':(glob)**/pnpm-workspace.yaml' \
+    ':(glob)**/yarn.lock' ':(glob)**/pnpm-lock.yaml' ':(glob)**/bun.lock' ':(glob)**/bun.lockb' | np --install-changed
+) || exit $?
+
+# Install uv packages (Python). Anchored on uv.lock so we never run uv
+# against a non-uv pyproject.toml (poetry/hatch/pip-tools also use one).
+if ! is_enabled "$GIT_FRIENDLY_NO_UV" && cmd_exists 'uv' \
+   && file_exists 'uv.lock' && (has_changed 'uv.lock' || has_changed 'pyproject.toml'); then
+  change_dir 'uv.lock' || change_dir 'pyproject.toml'
+  echo
+  echo '⚔  Installing packages with uv...'
+  uv sync
+  reset_dir
+fi
+
+# Install Composer packages
+if ! is_enabled "$GIT_FRIENDLY_NO_COMPOSER"; then
+  if has_changed 'composer.lock'; then
+    change_dir 'composer.lock'
+    if cmd_exists 'composer' || (cmd_exists 'php' && [ -f ./composer.phar ]); then
+      echo
+      echo '⚔  Installing Composer packages...'
+      [ -f ./composer.phar ] && php composer.phar install || composer install
+    fi
+    reset_dir
+  fi
+fi
+
+echo "🦄  Done"
+exit 0

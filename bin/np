@@ -1,0 +1,18 @@
+#!/usr/bin/env bun
+
+import { installChanged, resolveProject } from "../src/utilities/package-manager";
+import { runUtility } from "../src/utilities/runtime";
+
+await runUtility(async () => {
+  const args = Bun.argv.slice(2);
+  if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
+    console.log("Usage: np [package-manager arguments...]");
+    return;
+  }
+  if (args[0] === "--install-changed") {
+    const paths = (await Bun.stdin.text()).split("\0").filter(Boolean);
+    return installChanged(paths, process.cwd());
+  }
+  const project = await resolveProject(process.cwd());
+  return Bun.spawn([project?.manager ?? "npm", ...args], { stdio: ["inherit", "inherit", "inherit"] }).exited;
+});
