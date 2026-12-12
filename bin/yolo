@@ -81,9 +81,9 @@ await runUtility(async () => {
     ? "Use conventional commits format with an optional short lowercase scope."
     : `Prefix the message with '${jiraKey}: '.`;
   const prompt = `Generate one imperative Git commit message under 256 characters. ${instruction} Output only the message.\n\n${diff}`;
-  const response: unknown = await spinner("Generating commit message...", () => $`fx ask ${prompt} --no-save --json`.json());
-  const generated = typeof response === "object" && response !== null && "output" in response && typeof response.output === "string"
-    ? response.output
+  const response: unknown = await spinner("Generating commit message...", () => $`fx ask ${prompt} --no-save --no-color --quiet --model=gpt-6-luna --effort=low --json`.json());
+  const generated = typeof response === "object" && response !== null && "output" in response && typeof response.final_output === "string"
+    ? response.final_output.toString().trim()
     : jiraKey === undefined ? "" : `${jiraKey}: `;
   const message = validateCommitMessage(await editableQuestion(dim("Commit message: "), generated));
   const result = await $`git commit -m ${message}`.nothrow();

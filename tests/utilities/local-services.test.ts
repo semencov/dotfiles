@@ -21,6 +21,9 @@ test("rsync operands remain literal and separated from options", () => {
   expect(rsyncOperands("from", "host:/path with spaces", "/tmp/local")).toEqual([
     "-rvazph", "--force", "--delete", "--progress", "--", "host:/path with spaces", "/tmp/local",
   ]);
+  expect(rsyncOperands("to", "host:/dest", "/tmp/local", "/tmp/global ignore")).toEqual([
+    "-rvazph", "--force", "--exclude-from", "/tmp/global ignore", "--progress", "--", "/tmp/local", "host:/dest",
+  ]);
   expect(() => rsyncOperands("to", "--delete-before", "/tmp/local")).toThrow();
 });
 

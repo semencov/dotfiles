@@ -411,7 +411,8 @@ Mirror a remote path into the current directory
 Platforms: macos, ubuntu, debian. External tools: `rsync`.
 
 ```text
-Usage: rsync-from [--force] <remote>
+Usage: rsync-from [--force] [--gitignore] <remote>
+  --gitignore  Use the local global Git ignore file as rsync excludes without deleting destination files (no Git ! exceptions).
 ```
 
 ## rsync-to
@@ -421,7 +422,8 @@ Mirror the current directory to a remote path
 Platforms: macos, ubuntu, debian. External tools: `rsync`.
 
 ```text
-Usage: rsync-to [--force] <remote>
+Usage: rsync-to [--force] [--gitignore] <remote>
+  --gitignore  Use the local global Git ignore file as rsync excludes without deleting destination files (no Git ! exceptions).
 ```
 
 ## secret-delete
