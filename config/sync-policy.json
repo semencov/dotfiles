@@ -26,6 +26,7 @@
     "zsh"
   ],
   "entries": [
+    { "id": "agents", "target": "AGENTS.md", "source": "home/AGENTS.md", "platform": ["macos", "ubuntu", "debian"], "classification": "managed", "normalizer": "text-v1", "maxBytes": 65536, "allowedFormats": ["text"] },
     { "id": "bash-profile", "target": ".bash_profile", "source": "home/dot_bash_profile", "platform": ["macos", "ubuntu", "debian"], "classification": "managed", "normalizer": "text-v1", "maxBytes": 65536, "allowedFormats": ["text"] },
     { "id": "brewfile", "target": ".Brewfile", "source": "home/dot_Brewfile", "platform": ["macos", "ubuntu", "debian"], "classification": "managed", "normalizer": "text-v1", "maxBytes": 262144, "allowedFormats": ["text"] },
     { "id": "editorconfig", "target": ".editorconfig", "source": "home/dot_editorconfig", "platform": ["macos", "ubuntu", "debian"], "classification": "managed", "normalizer": "text-v1", "maxBytes": 65536, "allowedFormats": ["text"] },
